@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Persebaran Asrama Putra dan Putri di Yogyakarta</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <!-- Bootstrap CSS untuk tampilan mirip webponpesku -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <style>
+    body { margin: 0; padding: 0; }
+    #map { width: 100%; height: 600px; }
+    footer { text-align: center; padding: 10px; background: #f8f9fa; }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">WebGIS Asrama</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="#map">Peta</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">Tentang</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Kontak</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <header class="bg-light text-center py-5">
+    <div class="container">
+      <h1 class="display-5 fw-bold">Persebaran Asrama Putra dan Putri di Yogyakarta</h1>
+      <p class="lead text-muted">Visualisasi peta interaktif lokasi Asrama Putra, Asrama Putri, dan Bangunan Umum</p>
+    </div>
+  </header>
+
+  <!-- Map Section -->
+  <section id="map"></section>
+
+  <!-- Tentang -->
+  <section id="about" class="py-5 bg-white">
+    <div class="container">
+      <h2 class="text-center mb-4">Tentang WebGIS</h2>
+      <p class="text-center">
+        WebGIS ini dibuat untuk menampilkan persebaran Asrama Putra, Asrama Putri, serta Bangunan Umum di wilayah Yogyakarta. 
+        Data diambil dari hasil pemetaan menggunakan format GeoJSON, dan divisualisasikan menggunakan Leaflet dan OpenStreetMap.
+      </p>
+
+  </section>
+
+  <footer>
+    <p>&copy; 2025 WebGIS Asrama | Dibuat oleh Nathaniella Christin menggunakan Leaflet dan Bootstrap</p>
+  </footer>
+
+  <!-- JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Inisialisasi peta
+    var map = L.map('map').setView([-7.7972, 110.3705], 15); // Koordinat pusat Yogyakarta
+
+    // Tambah basemap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Layer group
+    var layerPutra = L.layerGroup();
+    var layerPutri = L.layerGroup();
+    var layerUmum = L.layerGroup();
+
+    // Muat GeoJSON
+    fetch('https://nathaniella18.github.io/WEBgisAsrama/Asrama Putra.geojson')
+      .then(res => res.json())
+      .then(data => {
+        L.geoJSON(data, {
+          style: { color: 'blue' },
+          onEachFeature: (feature, layer) => {
+            layer.bindPopup(`<b>Asrama Putra</b><br>${feature.properties.Nama || 'Tanpa nama'}`);
+          }
+        }).addTo(layerPutra);
+      });
+
+    fetch('https://nathaniella18.github.io/WEBgisAsrama/Asrama Putri.geojson')
+      .then(res => res.json())
+      .then(data => {
+        L.geoJSON(data, {
+          style: { color: 'pink' },
+          onEachFeature: (feature, layer) => {
+            layer.bindPopup(`<b>Asrama Putri</b><br>${feature.properties.Nama || 'Tanpa nama'}`);
+          }
+        }).addTo(layerPutri);
+      });
+
+    fetch('https://nathaniella18.github.io/WEBgisAsrama/Bangunan Umum.geojson')
+      .then(res => res.json())
+      .then(data => {
+        L.geoJSON(data, {
+          style: { color: 'green' },
+          onEachFeature: (feature, layer) => {
+            layer.bindPopup(`<b>Bangunan Umum</b><br>${feature.properties.Nama || 'Tanpa nama'}`);
+          }
+        }).addTo(layerUmum);
+      });
+
+    // Tambahkan semua layer ke map
+    layerPutra.addTo(map);
+    layerPutri.addTo(map);
+    layerUmum.addTo(map);
+
+    // Kontrol layer
+    var overlays = {
+      "Asrama Putra": layerPutra,
+      "Asrama Putri": layerPutri,
+      "Bangunan Umum": layerUmum
+    };
+    L.control.layers(null, overlays).addTo(map);
+  </script>
+</body>
+</html>
